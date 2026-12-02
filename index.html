@@ -56,19 +56,30 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
   font:inherit;font-size:15px;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--pri),var(--pri2));box-shadow:0 8px 20px rgba(79,91,213,.3)}
 .hidden{display:none!important}
 
-/* 설치 안내 */
-.install{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10;
-  width:calc(100% - 24px);max-width:440px;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:20px;
-  background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.8);
-  backdrop-filter:saturate(160%) blur(18px);-webkit-backdrop-filter:saturate(160%) blur(18px);
-  box-shadow:0 12px 36px rgba(31,37,64,.18);animation:up .35s ease}
-@keyframes up{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
-.install img{width:42px;height:42px;border-radius:12px;flex:none}
-.install .t{flex:1;min-width:0;font-size:13.5px;color:var(--ink2);line-height:1.45}
-.install .t b{display:block;color:var(--ink);font-size:14.5px}
-.install .go{flex:none;padding:9px 16px;border:0;border-radius:999px;font:inherit;font-size:14px;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--pri),var(--pri2))}
-.install .x{flex:none;width:30px;height:30px;border:0;border-radius:50%;background:rgba(31,37,64,.06);color:var(--mute);font-size:16px;cursor:pointer}
-.ios-share{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin:0 2px}
+/* 상단 고정 설치 바 */
+:root{--bar:48px}
+.topbar{position:fixed;left:0;right:0;top:0;z-index:10;height:calc(var(--bar) + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0;
+  display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.78);border-bottom:1px solid rgba(31,37,64,.08);
+  backdrop-filter:saturate(160%) blur(18px);-webkit-backdrop-filter:saturate(160%) blur(18px);box-shadow:0 4px 18px rgba(31,37,64,.06)}
+.topbar img{width:30px;height:30px;border-radius:9px;flex:none}
+.topbar .t{flex:1;min-width:0;font-size:13.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .t b{color:var(--ink);font-size:14px;margin-right:6px}
+.topbar .go{flex:none;display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border:0;border-radius:999px;font:inherit;font-size:14px;color:#fff;cursor:pointer;
+  background:linear-gradient(135deg,var(--pri),var(--pri2));box-shadow:0 6px 16px rgba(79,91,213,.28)}
+.topbar .x{flex:none;width:30px;height:30px;border:0;border-radius:50%;background:rgba(31,37,64,.06);color:var(--mute);font-size:15px;cursor:pointer}
+body.has-bar #app{top:calc(var(--bar) + env(safe-area-inset-top));height:calc(100% - var(--bar) - env(safe-area-inset-top));padding-top:0}
+body.has-bar .splash{top:calc(var(--bar) + env(safe-area-inset-top))}
+@media (max-width:480px){ .topbar .t span{display:none} }
+
+/* 설치 방법 안내 */
+.guide-bg{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(31,37,64,.3);
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.guide{width:100%;max-width:420px;padding:24px;border-radius:var(--r-lg);background:rgba(255,255,255,.92);border:1px solid rgba(255,255,255,.8);box-shadow:0 20px 50px rgba(31,37,64,.2)}
+.guide h2{font-size:18px;margin-bottom:12px}
+.guide ol{padding-left:20px;font-size:14px;color:var(--ink2);line-height:1.8}
+.guide .who{margin-top:14px;font-size:13px;color:var(--mute)}
+.guide .acts{display:flex;justify-content:flex-end;margin-top:16px}
+.guide .acts button{padding:10px 20px;border:0;border-radius:999px;font:inherit;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--pri),var(--pri2))}
 </style>
 </head>
 <body>
@@ -96,21 +107,22 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
 
 <iframe id="app" title="모두의 창업 2R 서면평가" allow="clipboard-write; fullscreen" referrerpolicy="no-referrer-when-downgrade"></iframe>
 
-<!-- 설치 안내 (안드로이드·PC) -->
-<div class="install hidden" id="installBar" role="dialog" aria-label="앱 설치">
+<!-- 상단 고정 설치 바 -->
+<div class="topbar hidden" id="topBar" role="region" aria-label="앱 설치">
   <img src="icon-192.png" alt="">
-  <div class="t"><b>앱으로 설치하기</b>홈 화면에서 바로 평가를 시작할 수 있습니다.</div>
-  <button class="go" type="button" id="installBtn">설치</button>
-  <button class="x" type="button" id="installClose" aria-label="닫기">✕</button>
+  <div class="t"><b>서면평가 앱</b><span>홈 화면에 설치하고 바로 평가하세요</span></div>
+  <button class="go" type="button" id="installBtn">⬇ 앱 설치</button>
+  <button class="x" type="button" id="barClose" aria-label="설치 바 닫기">✕</button>
 </div>
 
-<!-- 설치 안내 (아이폰·아이패드) -->
-<div class="install hidden" id="iosBar" role="dialog" aria-label="홈 화면에 추가">
-  <img src="icon-192.png" alt="">
-  <div class="t"><b>홈 화면에 추가하기</b>아래
-    <svg class="ios-share" viewBox="0 0 24 24" fill="none" stroke="#4f5bd5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
-    공유 버튼 → <b style="display:inline;font-size:13.5px">홈 화면에 추가</b>를 눌러 주세요.</div>
-  <button class="x" type="button" id="iosClose" aria-label="닫기">✕</button>
+<!-- 설치 방법 안내 -->
+<div class="guide-bg hidden" id="guide" role="dialog" aria-label="앱 설치 방법">
+  <div class="guide">
+    <h2>앱 설치 방법</h2>
+    <ol id="guideSteps"></ol>
+    <div class="who">설치하면 홈 화면(바탕화면)의 「서면평가」 아이콘으로 바로 열 수 있습니다.</div>
+    <div class="acts"><button type="button" id="guideClose">확인</button></div>
+  </div>
 </div>
 
 <script>
@@ -150,27 +162,37 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
 }
 
-/* 설치 안내 */
+/* 상단 고정 설치 바 */
 var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-function dismissed(k){ try { return localStorage.getItem(k) === '1'; } catch(e) { return false; } }
-function dismiss(k){ try { localStorage.setItem(k, '1'); } catch(e) {} }
-
+var ua = navigator.userAgent;
+var isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+var isAndroid = /android/i.test(ua);
 var deferred = null;
-window.addEventListener('beforeinstallprompt', function(e){
-  e.preventDefault(); deferred = e;
-  if (!standalone && !dismissed('pwa_install_x')) setTimeout(function(){ $('installBar').classList.remove('hidden'); }, 1500);
-});
-$('installBtn').onclick = function(){
-  if (!deferred) return;
-  deferred.prompt();
-  deferred.userChoice.finally(function(){ deferred = null; $('installBar').classList.add('hidden'); });
-};
-$('installClose').onclick = function(){ $('installBar').classList.add('hidden'); dismiss('pwa_install_x'); };
-window.addEventListener('appinstalled', function(){ $('installBar').classList.add('hidden'); });
+function hidden(){ try { return sessionStorage.getItem('pwa_bar_x') === '1'; } catch(e) { return false; } }
+function showBar(on){ $('topBar').classList.toggle('hidden', !on); document.body.classList.toggle('has-bar', on); }
+if (!standalone && !hidden()) showBar(true);
 
-var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-if (isIOS && !standalone && !dismissed('pwa_ios_x')) setTimeout(function(){ $('iosBar').classList.remove('hidden'); }, 1800);
-$('iosClose').onclick = function(){ $('iosBar').classList.add('hidden'); dismiss('pwa_ios_x'); };
+window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferred = e; });
+window.addEventListener('appinstalled', function(){ deferred = null; showBar(false); });
+
+function guide(){
+  var steps = isIOS
+    ? ['Safari로 이 주소를 엽니다.', '화면 아래(아이패드는 위)의 <b>공유</b> 버튼을 누릅니다.', '<b>홈 화면에 추가</b> → <b>추가</b>를 누릅니다.']
+    : isAndroid
+      ? ['Chrome 오른쪽 위 <b>⋮</b> 메뉴를 누릅니다.', '<b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 누릅니다.', '<b>설치</b>를 누르면 홈 화면에 아이콘이 생깁니다.']
+      : ['Chrome·Edge 주소창 오른쪽의 <b>설치 아이콘(⊕ 또는 모니터 모양)</b>을 누릅니다.', '아이콘이 없으면 <b>⋮ 메뉴 → 전송, 저장, 공유 → 페이지를 앱으로 설치</b>를 누릅니다.', '<b>설치</b>를 누르면 바탕화면에 앱이 생깁니다.'];
+  $('guideSteps').innerHTML = steps.map(function(t){ return '<li>'+t+'</li>'; }).join('');
+  $('guide').classList.remove('hidden');
+}
+$('installBtn').onclick = function(){
+  if (deferred) {
+    deferred.prompt();
+    deferred.userChoice.then(function(c){ if (c && c.outcome === 'accepted') showBar(false); }).finally(function(){ deferred = null; });
+  } else guide();
+};
+$('guideClose').onclick = function(){ $('guide').classList.add('hidden'); };
+$('guide').addEventListener('click', function(e){ if (e.target === this) this.classList.add('hidden'); });
+$('barClose').onclick = function(){ showBar(false); try { sessionStorage.setItem('pwa_bar_x', '1'); } catch(e) {} };
 </script>
 </body>
 </html>
