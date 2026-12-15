@@ -3,7 +3,7 @@
   "short_name": "서면평가",
   "description": "국립순천대학교 창업지원단 · 2026년 모두의 창업 2R 서면평가",
   "lang": "ko",
-  "id": "./",
+  "id": "/seomyeon/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
